@@ -32,6 +32,72 @@
     </div>
 </div>
 
+<!-- 成绩分布饼状图 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="bi bi-pie-chart me-2"></i>各科目成绩分布</h5>
+    </div>
+    <div class="card-body">
+        {% if grade_distribution %}
+        <div class="row">
+            <!-- 语文成绩分布 -->
+            <div class="col-md-4">
+                <div class="chart-container" style="position: relative; height: 300px;">
+                    <h6 class="text-center mb-3">语文</h6>
+                    <canvas id="chineseChart"></canvas>
+                </div>
+            </div>
+            <!-- 数学成绩分布 -->
+            <div class="col-md-4">
+                <div class="chart-container" style="position: relative; height: 300px;">
+                    <h6 class="text-center mb-3">数学</h6>
+                    <canvas id="mathChart"></canvas>
+                </div>
+            </div>
+            <!-- 英语成绩分布 -->
+            <div class="col-md-4">
+                <div class="chart-container" style="position: relative; height: 300px;">
+                    <h6 class="text-center mb-3">英语</h6>
+                    <canvas id="englishChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- 图例说明 -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="d-flex justify-content-center flex-wrap gap-4 p-3 bg-light rounded">
+                    <span class="d-flex align-items-center">
+                        <span class="legend-color" style="background-color: #22c55e;"></span>
+                        优秀 (90分以上)
+                    </span>
+                    <span class="d-flex align-items-center">
+                        <span class="legend-color" style="background-color: #3b82f6;"></span>
+                        良 (80-89分)
+                    </span>
+                    <span class="d-flex align-items-center">
+                        <span class="legend-color" style="background-color: #6366f1;"></span>
+                        中等 (70-79分)
+                    </span>
+                    <span class="d-flex align-items-center">
+                        <span class="legend-color" style="background-color: #f59e0b;"></span>
+                        及格 (60-69分)
+                    </span>
+                    <span class="d-flex align-items-center">
+                        <span class="legend-color" style="background-color: #ef4444;"></span>
+                        不及格 (60分以下)
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>暂无成绩数据可展示</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h5><i class="bi bi-clock-history me-2"></i>最近成绩记录</h5>
@@ -75,4 +141,115 @@
         </div>
     </div>
 </div>
+
+<!-- 添加图例样式 -->
+<style>
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-right: 8px;
+    display: inline-block;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+{% if grade_distribution %}
+<script>
+// 饼状图公共配置
+const chartConfig = {
+    type: 'pie',
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false // 隐藏默认图例，使用自定义图例
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = Math.round((context.raw / total) * 100);
+                        return `${context.label}: ${context.raw}人 (${percentage}%)`;
+                    }
+                }
+            }
+        }
+    }
+};
+
+// 饼状图颜色配置（与现有风格一致）
+const chartColors = {
+    backgroundColor: [
+        '#22c55e', // 优秀 - 绿色
+        '#3b82f6', // 良 - 蓝色
+        '#6366f1', // 中等 - 靛蓝色
+        '#f59e0b', // 及格 - 黄色
+        '#ef4444'  // 不及格 - 红色
+    ],
+    borderColor: '#ffffff',
+    borderWidth: 2
+};
+
+// 渲染语文成绩分布饼状图
+const chineseCtx = document.getElementById('chineseChart').getContext('2d');
+new Chart(chineseCtx, {
+    ...chartConfig,
+    data: {
+        labels: ['优秀', '良', '中等', '及格', '不及格'],
+        datasets: [{
+            data: [
+                {{ grade_distribution.chinese.excellent }},
+                {{ grade_distribution.chinese.good }},
+                {{ grade_distribution.chinese.medium }},
+                {{ grade_distribution.chinese.pass }},
+                {{ grade_distribution.chinese.fail }}
+            ],
+            ...chartColors
+        }]
+    }
+});
+
+// 渲染数学成绩分布饼状图
+const mathCtx = document.getElementById('mathChart').getContext('2d');
+new Chart(mathCtx, {
+    ...chartConfig,
+    data: {
+        labels: ['优秀', '良', '中等', '及格', '不及格'],
+        datasets: [{
+            data: [
+                {{ grade_distribution.math.excellent }},
+                {{ grade_distribution.math.good }},
+                {{ grade_distribution.math.medium }},
+                {{ grade_distribution.math.pass }},
+                {{ grade_distribution.math.fail }}
+            ],
+            ...chartColors
+        }]
+    }
+});
+
+// 渲染英语成绩分布饼状图
+const englishCtx = document.getElementById('englishChart').getContext('2d');
+new Chart(englishCtx, {
+    ...chartConfig,
+    data: {
+        labels: ['优秀', '良', '中等', '及格', '不及格'],
+        datasets: [{
+            data: [
+                {{ grade_distribution.english.excellent }},
+                {{ grade_distribution.english.good }},
+                {{ grade_distribution.english.medium }},
+                {{ grade_distribution.english.pass }},
+                {{ grade_distribution.english.fail }}
+            ],
+            ...chartColors
+        }]
+    }
+});
+</script>
+{% endif %}
 {% endblock %}
