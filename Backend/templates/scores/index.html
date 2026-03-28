@@ -32,6 +32,51 @@
     </div>
 </div>
 
+<!-- 成绩分布饼状图区域 -->
+<div class="row g-3 mb-4">
+    <!-- 语文成绩分布 -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5><i class="bi bi-file-earmark-text me-2"></i>语文成绩分布</h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div style="width: 100%; max-width: 280px;">
+                    <canvas id="chineseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 数学成绩分布 -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5><i class="bi bi-calculator me-2"></i>数学成绩分布</h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div style="width: 100%; max-width: 280px;">
+                    <canvas id="mathChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 英语成绩分布 -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5><i class="bi bi-globe me-2"></i>英语成绩分布</h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div style="width: 100%; max-width: 280px;">
+                    <canvas id="englishChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h5><i class="bi bi-clock-history me-2"></i>最近成绩记录</h5>
@@ -75,4 +120,114 @@
         </div>
     </div>
 </div>
+
+<!-- 饼状图初始化脚本 -->
+<script>
+// 等待 DOM 加载完成
+document.addEventListener('DOMContentLoaded', function() {
+    // 饼状图通用配置
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    usePointStyle: true,
+                    padding: 15,
+                    font: {
+                        size: 12
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const label = context.label || '';
+                        const value = context.raw || 0;
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                        return `${label}: ${value}人 (${percentage}%)`;
+                    }
+                }
+            }
+        }
+    };
+
+    // 饼状图配色方案 - 与现有页面风格保持一致
+    const chartColors = [
+        '#f43f5e',    // 不及格 - 红色
+        '#f59e0b',    // 及格 - 橙色
+        '#0ea5e9',    // 中等 - 蓝色
+        '#6366f1',    // 良好 - 紫色
+        '#10b981'     // 优秀 - 绿色
+    ];
+
+    // 成绩等级标签
+    const labels = ['不及格', '及格', '中等', '良好', '优秀'];
+
+    // 创建语文成绩饼状图
+    new Chart(document.getElementById('chineseChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: [
+                    {{ chinese_dist.不及格 }},
+                    {{ chinese_dist.及格 }},
+                    {{ chinese_dist.中等 }},
+                    {{ chinese_dist.良好 }},
+                    {{ chinese_dist.优秀 }}
+                ],
+                backgroundColor: chartColors,
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: chartOptions
+    });
+
+    // 创建数学成绩饼状图
+    new Chart(document.getElementById('mathChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: [
+                    {{ math_dist.不及格 }},
+                    {{ math_dist.及格 }},
+                    {{ math_dist.中等 }},
+                    {{ math_dist.良好 }},
+                    {{ math_dist.优秀 }}
+                ],
+                backgroundColor: chartColors,
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: chartOptions
+    });
+
+    // 创建英语成绩饼状图
+    new Chart(document.getElementById('englishChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: [
+                    {{ english_dist.不及格 }},
+                    {{ english_dist.及格 }},
+                    {{ english_dist.中等 }},
+                    {{ english_dist.良好 }},
+                    {{ english_dist.优秀 }}
+                ],
+                backgroundColor: chartColors,
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: chartOptions
+    });
+});
+</script>
 {% endblock %}
